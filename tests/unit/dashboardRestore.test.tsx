@@ -31,6 +31,12 @@ vi.mock('../../src/features/scanner/services/scanFeedback', () => ({
   playScanFeedback: vi.fn(),
 }))
 
+vi.mock('../../src/features/scanner/components/CameraScanner', () => ({
+  CameraScanner: ({ onDetected }: { onDetected: (raw: string, format: string) => void }) => (
+    <button type="button" onClick={() => onDetected('Weight: 42.5g', 'QR_CODE')}>Simulate camera scan</button>
+  ),
+}))
+
 import Dashboard from '../../src/pages/Dashboard/Dashboard'
 
 describe('dashboard remote session restoration', () => {
@@ -83,5 +89,20 @@ describe('dashboard remote session restoration', () => {
 
     expect(await screen.findAllByText('43.1 g')).not.toHaveLength(0)
     expect(screen.queryByText('42.44 g')).toBeNull()
+  })
+
+  it('adds camera-scanned weights without focusing the manual field on touch devices', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockReturnValue({ matches: true }),
+    })
+    render(<Dashboard />)
+
+    expect(await screen.findByRole('heading', { name: 'Vedan Silver' })).toBeTruthy()
+    const manualInput = screen.getByLabelText('Manual Weight')
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate camera scan' }))
+
+    expect(await screen.findAllByText('42.5 g')).not.toHaveLength(0)
+    expect(document.activeElement).not.toBe(manualInput)
   })
 })
