@@ -178,7 +178,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (setup || !signedIn) return
-    const frame = requestAnimationFrame(() => scanInputRef.current?.focus())
+    const frame = requestAnimationFrame(focusScanInput)
     return () => cancelAnimationFrame(frame)
   }, [setup, signedIn])
 
@@ -217,6 +217,11 @@ export default function Dashboard() {
     setCurrentPage(1)
   }
 
+  function focusScanInput() {
+    if (window.matchMedia?.('(pointer: coarse)').matches) return
+    scanInputRef.current?.focus()
+  }
+
   /* ── session management ── */
   function beginSession(event: React.FormEvent) {
     event.preventDefault(); if (!business.trim()) return
@@ -249,7 +254,7 @@ export default function Dashboard() {
     pendingScanRef.current = null
     scannerKeysRef.current = { lastKeyAt: 0, fastKeyCount: 0 }
     setInput(''); setInputFormat(''); setError(''); setWeightPrompt('')
-    requestAnimationFrame(() => scanInputRef.current?.focus())
+    requestAnimationFrame(focusScanInput)
   }
 
   async function resolveScan(raw: string, manualWeight: string, format?: string): Promise<ScanResolution> {
@@ -294,7 +299,7 @@ export default function Dashboard() {
     setInputFormat('')
     setError(resolution.warning ?? '')
     setWeightPrompt(`Scanned content has no usable weight. Enter the printed weight in grams below to add it.`)
-    requestAnimationFrame(() => scanInputRef.current?.focus())
+    requestAnimationFrame(focusScanInput)
   }
 
   async function addItem(event?: React.FormEvent) {
