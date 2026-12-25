@@ -48,6 +48,7 @@ export default function Dashboard() {
   const online = useOnlineStatus()
   const [shareModal, setShareModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
+  const [mobileTab, setMobileTab] = useState<'camera' | 'weights'>('camera')
 
   const scanInputRef = useRef<HTMLInputElement>(null)
   const cancelDeleteButtonRef = useRef<HTMLButtonElement>(null)
@@ -178,7 +179,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (setup || !signedIn) return
-    const frame = requestAnimationFrame(focusScanInput)
+    const frame = requestAnimationFrame(() => focusScanInput())
     return () => cancelAnimationFrame(frame)
   }, [setup, signedIn])
 
@@ -217,9 +218,9 @@ export default function Dashboard() {
     setCurrentPage(1)
   }
 
-  function focusScanInput() {
-    if (window.matchMedia?.('(pointer: coarse)').matches) return
-    scanInputRef.current?.focus()
+  function focusScanInput(force = false) {
+    if (!force && window.matchMedia?.('(pointer: coarse)').matches) return
+    scanInputRef.current?.focus({ preventScroll: true })
   }
 
   /* ── session management ── */
@@ -254,7 +255,7 @@ export default function Dashboard() {
     pendingScanRef.current = null
     scannerKeysRef.current = { lastKeyAt: 0, fastKeyCount: 0 }
     setInput(''); setInputFormat(''); setError(''); setWeightPrompt('')
-    requestAnimationFrame(focusScanInput)
+    requestAnimationFrame(() => focusScanInput())
   }
 
   async function resolveScan(raw: string, manualWeight: string, format?: string): Promise<ScanResolution> {
@@ -299,7 +300,7 @@ export default function Dashboard() {
     setInputFormat('')
     setError(resolution.warning ?? '')
     setWeightPrompt(`Scanned content has no usable weight. Enter the printed weight in grams below to add it.`)
-    requestAnimationFrame(focusScanInput)
+    requestAnimationFrame(() => focusScanInput(true))
   }
 
   async function addItem(event?: React.FormEvent) {
@@ -589,14 +590,12 @@ export default function Dashboard() {
             <h1>{session.business}</h1>
             {session.productName && <p className="session-product-name">Product: {session.productName}</p>}
           </div>
-          <button className="outline-button" onClick={startNewSession}>
-            <span className="material-symbols-outlined">restart_alt</span> New session
-          </button>
         </section>
 
         <section className="metrics">
+          <Metric label="Party" value={session.business || '—'} icon="storefront" />
+          <Metric label="Last Weight" value={previousItem ? formatWeight(previousItem.weight, previousItem.unit) : '—'} icon="history" />
           <Metric label="Items Scanned" value={totalItemsScanned.toString()} icon="qr_code_scanner" />
-          <Metric label="Previous Weight" value={previousItem ? formatWeight(previousItem.weight, previousItem.unit) : '—'} icon="history" />
           <Metric label="Total net weight" value={formatWeight(total)} icon="scale" />
         </section>
 
@@ -605,8 +604,32 @@ export default function Dashboard() {
           {notice}
         </div>}
 
-        <div className="workspace-grid">
-          <section className="scanner-panel">
+        <div className="mobile-workspace-tabs" role="tablist" aria-label="Scanning workspace">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'camera'}
+            className={mobileTab === 'camera' ? 'active' : ''}
+            onClick={() => setMobileTab('camera')}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+            Camera
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'weights'}
+            className={mobileTab === 'weights' ? 'active' : ''}
+            onClick={() => setMobileTab('weights')}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+            Weight List
+            <span className="tab-count">{session.items.length}</span>
+          </button>
+        </div>
+
+        <div className="workspace-grid" data-mobile-tab={mobileTab}>
+          <section className="scanner-panel camera-tab-panel" role="tabpanel">
             <div className="panel-heading">
               <div>
                 <div className="eyebrow">Capture item</div>
@@ -627,8 +650,18 @@ export default function Dashboard() {
                   disabled={session.status !== 'active'}
                   value={input}
                   onKeyDown={trackScannerKey}
-                  onChange={event => { setInput(event.target.value); setInputFormat(''); setWeightPrompt(''); setError('') }}
-                  inputMode="text"
+                  onChange={event => {
+                    let nextInput = event.target.value
+                    if (weightPrompt) {
+                      nextInput = nextInput.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
+                    }
+                    setInput(nextInput)
+                    setInputFormat('')
+                    setError('')
+                  }}
+                  inputMode="decimal"
+                  pattern="[0-9]*[.,]?[0-9]*"
+                  enterKeyHint="done"
                   autoComplete="off"
                   spellCheck={false}
                   placeholder="Enter a weight or scan a barcode / QR code"
@@ -649,7 +682,7 @@ export default function Dashboard() {
             {remoteError && <div className="error-message" role="alert">{remoteError}</div>}
           </section>
 
-          <aside className="items-panel">
+          <aside className="items-panel weights-tab-panel" role="tabpanel">
             <div className="items-heading">
               <div>
                 <div className="eyebrow">Live list</div>
@@ -739,6 +772,9 @@ export default function Dashboard() {
             <div><span>Total Weight:</span><strong>{formatWeight(total)}</strong></div>
           </div>
           <div className="bottom-actions">
+            <button className="outline-button" onClick={startNewSession}>
+              <span className="material-symbols-outlined">restart_alt</span> New session
+            </button>
             <button className="primary-button" onClick={() => setSession(current => ({ ...current, status: 'completed' }))}>
               <span className="material-symbols-outlined filled">check_circle</span> Complete session
             </button>
