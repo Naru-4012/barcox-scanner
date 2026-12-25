@@ -164,6 +164,7 @@ export default function Dashboard() {
   const total = useMemo(() => session.items.reduce((sum, item) => sum + weightInGrams(item.weight, item.unit), 0), [session.items])
   const totalItemsScanned = session.items.length
   const previousItem = useMemo(() => getMostRecentlyScannedItem(session.items), [session.items])
+  const currentItemName = previousItem?.product ?? session.productName ?? ''
   const pendingDeleteItem = session.items.find(item => item.id === pendingDeleteItemId)
   const editingItem = session.items.find(item => item.id === editingItemId)
   const pageCount = Math.ceil(session.items.length / ITEMS_PER_PAGE)
@@ -586,7 +587,7 @@ export default function Dashboard() {
       </section> : <>
         <section className="metrics">
           <Metric label="Party Name" value={session.business || '—'} />
-          <Metric label="Last Weight" value={previousItem ? formatWeight(previousItem.weight, previousItem.unit) : '—'} />
+          <Metric label="Item Name" value={currentItemName || '—'} />
           <Metric label="Items" value={totalItemsScanned.toString()} />
           <Metric label="Total Weight" value={formatWeight(total)} />
         </section>
