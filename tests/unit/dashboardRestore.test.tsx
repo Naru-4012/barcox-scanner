@@ -86,9 +86,11 @@ describe('dashboard remote session restoration', () => {
     render(<Dashboard />)
 
     fireEvent.click(await screen.findByRole('button', { name: /Edit item 1: Silver ring/ }))
+    fireEvent.change(screen.getByLabelText('Item Name'), { target: { value: 'Silver ring updated' } })
     fireEvent.change(screen.getByLabelText('Weight (grams)'), { target: { value: '43.1' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
+    expect(await screen.findAllByText('Silver ring updated')).not.toHaveLength(0)
     expect(await screen.findAllByText('43.1 g')).not.toHaveLength(0)
     expect(screen.queryByText('42.44 g')).toBeNull()
   })

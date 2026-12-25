@@ -570,6 +570,7 @@ export default function Dashboard() {
         <div className="setup-card">
           <form onSubmit={beginSession} className="setup-form">
             <label>Business Name<div className="input-with-icon"><span className="material-symbols-outlined">storefront</span><input autoFocus required maxLength={120} value={business} onChange={event => setBusiness(event.target.value)} placeholder="Enter corporate entity name" /></div></label>
+            <label>Item Name<div className="input-with-icon"><span className="material-symbols-outlined">inventory_2</span><input value={productName} onChange={event => setProductName(event.target.value)} placeholder="Optional default item name" maxLength={120} /></div></label>
             <div className="setup-submit"><button className="primary-button" type="submit">Start Scanning <span className="material-symbols-outlined">arrow_forward</span></button></div>
           </form>
           {remoteError && <div className="error-message" role="alert">{remoteError}</div>}
@@ -834,6 +835,9 @@ export default function Dashboard() {
       >
         <h2 id="edit-item-title">Edit item</h2>
         <form className="edit-item-form" onSubmit={saveItemEdit}>
+          <label>Item Name
+            <input maxLength={2048} value={editProduct} onChange={event => setEditProduct(event.target.value)} />
+          </label>
           <label>Weight (grams)
             <input
               ref={editWeightInputRef}
