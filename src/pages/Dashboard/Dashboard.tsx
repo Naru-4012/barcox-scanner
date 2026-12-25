@@ -12,7 +12,7 @@ import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { supabase } from '../../services/supabaseClient'
 import { EMPTY_SESSION, MAX_ITEM_WEIGHT, MAX_SESSION_ITEMS, type Item, type ParsedItem, type Session } from '../../types'
 import { getPageItems, getPaginationPages, ITEMS_PER_PAGE } from '../../utils/pagination'
-import { getMostRecentlyScannedItem, removeItemById, renumberItems, updateItemById } from '../../utils/items'
+import { removeItemById, renumberItems, updateItemById } from '../../utils/items'
 import { resolveScanInput, updateScannerKeyTiming } from '../../utils/scannerKeyboard'
 
 const CameraScanner = lazy(() => import('../../features/scanner/components/CameraScanner').then(module => ({ default: module.CameraScanner })))
@@ -163,8 +163,6 @@ export default function Dashboard() {
 
   const total = useMemo(() => session.items.reduce((sum, item) => sum + weightInGrams(item.weight, item.unit), 0), [session.items])
   const totalItemsScanned = session.items.length
-  const previousItem = useMemo(() => getMostRecentlyScannedItem(session.items), [session.items])
-  const currentItemName = previousItem?.product ?? session.productName ?? ''
   const pendingDeleteItem = session.items.find(item => item.id === pendingDeleteItemId)
   const editingItem = session.items.find(item => item.id === editingItemId)
   const pageCount = Math.ceil(session.items.length / ITEMS_PER_PAGE)
@@ -587,7 +585,6 @@ export default function Dashboard() {
       </section> : <>
         <section className="metrics">
           <Metric label="Party Name" value={session.business || '—'} />
-          <Metric label="Item Name" value={currentItemName || '—'} />
           <Metric label="Items" value={totalItemsScanned.toString()} />
           <Metric label="Total Weight" value={formatWeight(total)} />
         </section>

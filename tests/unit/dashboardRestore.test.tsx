@@ -56,9 +56,9 @@ describe('dashboard remote session restoration', () => {
     render(<Dashboard />)
 
     expect((await screen.findAllByText('Vedan Silver')).length).toBeGreaterThan(0)
-    expect((await screen.findAllByText('Silver ornaments')).length).toBeGreaterThan(0)
     expect(screen.queryByText('Active session')).toBeNull()
     expect(screen.queryByText(/Product Name/i)).toBeNull()
+    expect(screen.queryByText('Item Name')).toBeNull()
     expect(dashboardState.loadRemoteSession).toHaveBeenCalledOnce()
 
     fireEvent.click(screen.getByRole('button', { name: /New session/ }))
