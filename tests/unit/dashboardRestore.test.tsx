@@ -55,7 +55,9 @@ describe('dashboard remote session restoration', () => {
   it('does not restore the previous cloud session after starting a new session', async () => {
     render(<Dashboard />)
 
-    expect(await screen.findByRole('heading', { name: 'Vedan Silver' })).toBeTruthy()
+    expect((await screen.findAllByText('Vedan Silver')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Active session')).toBeNull()
+    expect(screen.queryByText(/Product Name/i)).toBeNull()
     expect(dashboardState.loadRemoteSession).toHaveBeenCalledOnce()
 
     fireEvent.click(screen.getByRole('button', { name: /New session/ }))
@@ -98,7 +100,7 @@ describe('dashboard remote session restoration', () => {
     })
     render(<Dashboard />)
 
-    expect(await screen.findByRole('heading', { name: 'Vedan Silver' })).toBeTruthy()
+    expect((await screen.findAllByText('Vedan Silver')).length).toBeGreaterThan(0)
     const manualInput = screen.getByLabelText('Manual Weight')
     fireEvent.click(screen.getByRole('button', { name: 'Simulate camera scan' }))
 

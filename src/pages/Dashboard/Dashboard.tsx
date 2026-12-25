@@ -570,7 +570,6 @@ export default function Dashboard() {
         <div className="setup-card">
           <form onSubmit={beginSession} className="setup-form">
             <label>Business Name<div className="input-with-icon"><span className="material-symbols-outlined">storefront</span><input autoFocus required maxLength={120} value={business} onChange={event => setBusiness(event.target.value)} placeholder="Enter corporate entity name" /></div></label>
-            <label>Product Name<div className="input-with-icon"><span className="material-symbols-outlined">inventory_2</span><input value={productName} onChange={event => setProductName(event.target.value)} placeholder="Optional default for scanned items" maxLength={120} /></div></label>
             <div className="setup-submit"><button className="primary-button" type="submit">Start Scanning <span className="material-symbols-outlined">arrow_forward</span></button></div>
           </form>
           {remoteError && <div className="error-message" role="alert">{remoteError}</div>}
@@ -584,19 +583,11 @@ export default function Dashboard() {
           </div>
         </aside>
       </section> : <>
-        <section className="session-header">
-          <div>
-            <div className="eyebrow">Active session <span className="session-pill">{session.status}</span></div>
-            <h1>{session.business}</h1>
-            {session.productName && <p className="session-product-name">Product: {session.productName}</p>}
-          </div>
-        </section>
-
         <section className="metrics">
-          <Metric label="Party" value={session.business || '—'} icon="storefront" />
-          <Metric label="Last Weight" value={previousItem ? formatWeight(previousItem.weight, previousItem.unit) : '—'} icon="history" />
-          <Metric label="Items Scanned" value={totalItemsScanned.toString()} icon="qr_code_scanner" />
-          <Metric label="Total net weight" value={formatWeight(total)} icon="scale" />
+          <Metric label="Party Name" value={session.business || '—'} />
+          <Metric label="Last Weight" value={previousItem ? formatWeight(previousItem.weight, previousItem.unit) : '—'} />
+          <Metric label="Items" value={totalItemsScanned.toString()} />
+          <Metric label="Total Weight" value={formatWeight(total)} />
         </section>
 
         {notice && <div className="toast">
@@ -766,8 +757,7 @@ export default function Dashboard() {
 
         <section className="bottom-bar">
           <div className="session-summary">
-            <div><span>Business Name:</span><strong>{session.business || '—'}</strong></div>
-            <div><span>Product Name:</span><strong>{session.productName || '—'}</strong></div>
+            <div><span>Party Name:</span><strong>{session.business || '—'}</strong></div>
             <div><span>Total Items:</span><strong>{session.items.length}</strong></div>
             <div><span>Total Weight:</span><strong>{formatWeight(total)}</strong></div>
           </div>
@@ -844,9 +834,6 @@ export default function Dashboard() {
       >
         <h2 id="edit-item-title">Edit item</h2>
         <form className="edit-item-form" onSubmit={saveItemEdit}>
-          <label>Product Name
-            <input maxLength={2048} value={editProduct} onChange={event => setEditProduct(event.target.value)} />
-          </label>
           <label>Weight (grams)
             <input
               ref={editWeightInputRef}

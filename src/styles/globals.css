@@ -250,6 +250,14 @@ body { margin: 0; min-width: 320px; overflow-x: clip; }
   color: var(--on-surface);
 }
 
+.metric.metric-no-icon {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+
 /* ══════════════════════════════════════════════════════════════════
    WORKSPACE GRID
    ══════════════════════════════════════════════════════════════════ */
